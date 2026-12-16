@@ -1,8 +1,8 @@
 name: Release APK
 
 on:
-  push:
-    tags: ['v*']
+  # Manual only: requires repo secrets CYBERSHOT_KEYSTORE_BASE64, CYBERSHOT_STORE_PASSWORD,
+  # CYBERSHOT_KEY_ALIAS and CYBERSHOT_KEY_PASSWORD to be configured by the maintainer.
   workflow_dispatch:
 
 permissions:
@@ -52,7 +52,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="v$(node -p "require('./package.json').version")"; fi
+          TAG="v$(node -p "require('./package.json').version")"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "CyberShot W800 $TAG" --generate-notes
           gh release upload "$TAG" release/CyberShot-W800-release.apk release/SHA256SUMS --clobber
