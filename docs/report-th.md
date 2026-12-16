@@ -15,9 +15,9 @@
 | Release APK (เซ็นชื่อ) | ✅ build + ตรวจ signature | `app-release.apk` 3,661,095 bytes, V2 verified |
 | เอกสาร/สัญญาอนุญาต | ✅ เสร็จ | LICENSE, README, PRIVACY, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, third-party licenses |
 | GitHub public repo + push | ✅ เสร็จ | https://github.com/perpeppeper2-ctrl/CyberShot-W800 |
-| GitHub Pages | ⏳/✅ ตามผล workflow | https://perpeppeper2-ctrl.github.io/CyberShot-W800/ |
-| GitHub Actions CI | ✅ แก้บั๊ก Node 22 glob แล้ว (ดูผล run ล่าสุด) | `.github/workflows/ci.yml`, `pages.yml`, `release.yml` |
-| GitHub Release v1.0.0 (APK + SHA-256) | ✅/⏳ | `release/notes-v1.0.0.md`, `release/SHA256SUMS` |
+| GitHub Pages | ✅ deploy สำเร็จ + ตรวจ HTTP 200 | https://perpeppeper2-ctrl.github.io/CyberShot-W800/ (workflow run 49701657126) |
+| GitHub Actions CI | ✅ ผ่านทั้ง web tests + Android debug APK บน GitHub runner | workflow run 49701657160 |
+| GitHub Release v1.0.0 (APK + SHA-256) | ✅ เผยแพร่ + ดาวน์โหลดตรวจ checksum ตรง | `release/notes-v1.0.0.md`, `release/SHA256SUMS` |
 | ทดสอบบนอุปกรณ์จริง / เบราว์เซอร์จริง | ❌ ยังไม่ได้ทดสอบ (ไม่มีอุปกรณ์ ADB/Chromium) | ระบุเป็นข้อจำกัด |
 
 ## Phase 1–2: กล้องและค่าตั้งกล้อง
@@ -89,6 +89,7 @@
   2. สคริปต์สร้างไอคอนมี bug `tuple + int` และสร้าง splash ผิดสัดส่วน — แก้เป็น `BG + ((...),)` และกำหนดขนาด portrait/landscape ตรงตาม template
   3. Workflow CI/Pages ล้มเหลวเพราะ `node --test tests/` ใน Node 22 ไม่ค้นไฟล์ในโฟลเดอร์ — เปลี่ยนเป็น `tests/*.test.mjs` แล้ว
   4. `release.yml` เดิม trigger จาก tag และต้องใช้ secrets ที่ยังไม่ได้ตั้ง — เปลี่ยนเป็น `workflow_dispatch` เท่านั้นเพื่อไม่ให้ tag push ล้มเหลว
+  5. GitHub Actions: `android-actions/setup-android@v3` ล้มเหลวเพราะ sdkmanager ที่ runner มีเวอร์ชันไม่ตรง และ `sdkmanager` ไม่อยู่ใน PATH — เปลี่ยนไปใช้ Android SDK ที่ runner มีอยู่และระบุพาธ `cmdline-tools/.../sdkmanager` ตรง ๆ แล้ว CI ผ่าน
 - **ปัญหาคงเหลือ**:
   - ❌ ยังไม่ได้ติดตั้ง/ทดสอบ APK บนอุปกรณ์ Android จริง (adb ไม่มีอุปกรณ์เชื่อมต่อ) รวมถึงการถ่ายภาพสด, permission dialog, แกลเลอรี, MediaStore
   - ❌ ยังไม่ได้ทดสอบ UI ในเบราว์เซอร์จริง/WebView จริง (ไม่มี Chromium/Playwright)
