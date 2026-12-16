@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101113">
+<meta name="description" content="CyberShot W800 — กล้องถ่ายภาพและเอดิเตอร์โทน Compact Digital พร้อมการจำลองสี CCD และแฟลชด้วยซอฟต์แวร์">
+<title>CyberShot W800</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"></div><div><div class="brand-name">CyberShot <span style="font-weight:400;color:#b7bdc5">W800</span></div><div class="brand-sub">DIGITAL STILL CAMERA</div></div></div>
+    <div class="status" role="status" aria-live="polite"><span class="dot" id="statusDot"></span><span id="statusText">STANDBY</span></div>
+  </header>
+
+  <nav class="tabs" aria-label="Main navigation">
+    <button class="tab active" data-tab="camera" type="button">CAMERA</button>
+    <button class="tab" data-tab="editor" type="button">EDITOR</button>
+    <button class="tab" data-tab="gallery" type="button">GALLERY <span id="galleryCount"></span></button>
+  </nav>
+
+  <section class="view active" id="cameraView">
+    <div class="viewfinder">
+      <video id="video" autoplay playsinline muted></video>
+      <img id="preview" alt="Captured photograph">
+      <div class="placeholder" id="placeholder"><strong>W800 · LIVE VIEW</strong>แตะปุ่ม POWER เพื่อเปิดกล้อง<br>Camera access requires HTTPS</div>
+      <div class="gridlines"></div>
+      <div class="flash-overlay" id="flashOverlay" aria-hidden="true"></div>
+      <div class="vf-overlay"><div class="vf-top"><span id="modeLabel">AUTO · 4:3</span><span class="rec"><i></i> LIVE</span></div><div class="vf-bottom"><span id="resolution">-- × --</span><span id="wbLabel">ISO AUTO&nbsp;&nbsp; WB AUTO</span></div></div>
+    </div>
+    <div class="camera-controls">
+      <div class="control-side"><button class="icon-btn" id="powerBtn" aria-label="Start or stop camera" type="button" title="POWER">⏻</button><button class="icon-btn" id="switchBtn" aria-label="Switch camera" type="button" title="Switch camera">↻</button></div>
+      <button class="shutter" id="shutterBtn" aria-label="Take photo" type="button" disabled title="SHUTTER"></button>
+      <div class="control-side right"><button class="icon-btn" id="importBtn" aria-label="Import photo" type="button" title="Import photo">▧</button><button class="icon-btn" id="flashBtn" aria-label="Flash simulation" type="button" title="Flash simulation">ϟ</button></div>
+    </div>
+    <div class="small-label">POWER　　SHUTTER　　GALLERY</div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">ZOOM</span><span class="muted" id="zoomValue">1.0×</span></div>
+      <div class="zoom-row"><button class="chip active" data-zoom="1" type="button">1.0×</button><button class="chip" data-zoom="1.5" type="button">1.5×</button><button class="chip" data-zoom="2" type="button">2.0×</button><button class="chip" data-zoom="3" type="button">3.0×</button></div>
+      <p class="muted" style="margin:10px 0 0">Digital zoom uses a crop and may reduce image detail.</p>
+    </div>
+    <div class="actions"><button class="action" id="cameraSettings" type="button">⚙ Camera settings</button><button class="action" id="openEditor" type="button">✦ W800 color editor</button></div>
+  </section>
+
+  <section class="view" id="editorView">
+    <div class="editor-preview"><img id="editImage" alt="Editor preview" style="display:none"><img id="editOriginal" alt="Original photo" style="display:none"><div class="compare-badge" id="compareBadge" hidden>ORIGINAL</div><div class="placeholder" id="editorEmpty"><strong>PHOTO EDITOR</strong>ถ่ายภาพหรือนำเข้ารูปเพื่อเริ่มแก้ไข</div></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">W800 AUTHENTIC TUNING</span><span class="muted" id="editorSize"></span><button class="action" id="resetEdit" type="button">RESET</button></div>
+      <div class="preset-row">
+        <button class="chip active" data-preset="authentic" type="button">AUTHENTIC</button>
+        <button class="chip" data-preset="vivid" type="button">VIVID</button>
+        <button class="chip" data-preset="soft" type="button">SOFT</button>
+        <button class="chip" data-preset="neutral" type="button">NEUTRAL</button>
+      </div>
+      <div class="slider-row"><label for="brightness">Brightness</label><input id="brightness" type="range" min="-30" max="30" value="0"><output id="brightnessVal">0</output></div>
+      <div class="slider-row"><label for="contrast">Contrast</label><input id="contrast" type="range" min="70" max="135" value="103"><output id="contrastVal">103</output></div>
+      <div class="slider-row"><label for="saturation">Saturation</label><input id="saturation" type="range" min="60" max="140" value="104"><output id="saturationVal">104</output></div>
+      <div class="slider-row"><label for="warmth">Warmth</label><input id="warmth" type="range" min="-20" max="20" value="1"><output id="warmthVal">1</output></div>
+      <div class="slider-row"><label for="sharpness">Sharpness</label><input id="sharpness" type="range" min="0" max="100" value="12"><output id="sharpnessVal">12</output></div>
+      <p class="muted">ค่าตั้งต้นเป็นเพียงจุดเริ่มต้นสำหรับโทนภาพ Compact Digital ไม่ใช่โปรไฟล์สีที่วัดจากกล้อง W800 โดยตรง</p>
+    </div>
+    <div class="actions">
+      <button class="action" id="chooseImage" type="button">IMPORT PHOTO</button>
+      <button class="action" id="undoEdit" type="button" disabled>UNDO</button>
+      <button class="action" id="compareBtn" type="button">HOLD TO COMPARE</button>
+      <button class="action primary" id="saveEdited" type="button">SAVE JPEG</button>
+      <button class="action" id="savePng" type="button">SAVE PNG</button>
+    </div>
+  </section>
+
+  <section class="view" id="galleryView">
+    <div class="card-head"><span class="card-title">MY PHOTOGRAPHS</span><span class="muted" id="galleryHeading">0 PHOTOS</span></div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+    <div class="empty" id="galleryEmpty">ยังไม่มีภาพถ่าย<br>ภาพที่ถ่ายหรือบันทึกจะแสดงที่นี่</div>
+    <div class="actions"><button class="action" id="galleryImport" type="button">＋ IMPORT PHOTO</button></div>
+  </section>
+
+  <div class="sheet-backdrop" id="settingsBackdrop" hidden></div>
+  <section class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="card-head"><span class="card-title" id="settingsTitle">CAMERA SETTINGS</span><button class="action" id="closeSettings" type="button">CLOSE</button></div>
+    <label class="setting-row"><span>Resolution</span>
+      <select id="resSelect">
+        <option value="1280x960">1280 × 960 · 4:3</option>
+        <option value="1600x1200">1600 × 1200 · 4:3</option>
+        <option value="1920x1440">1920 × 1440 · 4:3</option>
+      </select>
+    </label>
+    <label class="setting-row"><span>Flash (software)</span>
+      <select id="flashModeSelect">
+        <option value="off">OFF</option>
+        <option value="auto">AUTO</option>
+        <option value="on">ON</option>
+        <option value="indoor">INDOOR</option>
+      </select>
+    </label>
+    <div class="slider-row compact"><label for="flashStrength">Flash strength</label><input id="flashStrength" type="range" min="0" max="100" value="65"><output id="flashStrengthVal">65</output></div>
+    <label class="setting-row"><span>White balance</span>
+      <select id="wbSelect">
+        <option value="auto">AUTO</option>
+        <option value="daylight">DAYLIGHT</option>
+        <option value="cloudy">CLOUDY</option>
+        <option value="incandescent">TUNGSTEN</option>
+        <option value="fluorescent">FLUORESCENT</option>
+      </select>
+    </label>
+    <label class="setting-row"><span>CCD character</span>
+      <input id="ccdToggle" type="checkbox" checked>
+    </label>
+    <div class="slider-row compact"><label for="ccdStrength">CCD strength</label><input id="ccdStrength" type="range" min="0" max="150" value="100"><output id="ccdStrengthVal">100</output></div>
+    <label class="setting-row"><span>Export size</span>
+      <select id="exportSelect">
+        <option value="1024">1024 px (ประหยัดหน่วยความจำ)</option>
+        <option value="1600">1600 px</option>
+        <option value="2048">2048 px (สูงสุด)</option>
+      </select>
+    </label>
+    <div class="slider-row compact"><label for="jpegQuality">JPEG quality</label><input id="jpegQuality" type="range" min="60" max="98" value="94"><output id="jpegQualityVal">94</output></div>
+    <p class="muted" id="deviceInfoText" style="margin:8px 0 0">Software-simulated flash / CCD look · no Sony affiliation.</p>
+  </section>
+
+  <input id="fileInput" type="file" accept="image/*" hidden>
+  <canvas id="workCanvas" hidden></canvas>
+  <footer class="footer">CYBERSHOT W800 · DIGITAL CAMERA EXPERIENCE<br><span class="footer-note">Software simulation only · Independent project, not affiliated with or endorsed by Sony</span></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

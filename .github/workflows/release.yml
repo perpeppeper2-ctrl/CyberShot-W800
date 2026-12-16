@@ -1,0 +1,58 @@
+name: Release APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm exec cap sync android
+      - name: Decode release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.CYBERSHOT_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::CYBERSHOT_KEYSTORE_BASE64 secret is missing"; exit 1; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/cybershot-release.jks"
+      - name: Assemble signed release APK
+        env:
+          CYBERSHOT_KEYSTORE: ${{ runner.temp }}/cybershot-release.jks
+          CYBERSHOT_STORE_PASSWORD: ${{ secrets.CYBERSHOT_STORE_PASSWORD }}
+          CYBERSHOT_KEY_ALIAS: ${{ secrets.CYBERSHOT_KEY_ALIAS }}
+          CYBERSHOT_KEY_PASSWORD: ${{ secrets.CYBERSHOT_KEY_PASSWORD }}
+        run: cd android && chmod +x gradlew && ./gradlew assembleRelease --console=plain
+      - name: Collect APK and checksums
+        run: |
+          mkdir -p release
+          cp android/app/build/outputs/apk/release/app-release.apk release/CyberShot-W800-release.apk
+          (cd release && sha256sum CyberShot-W800-release.apk > SHA256SUMS)
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then TAG="v$(node -p "require('./package.json').version")"; fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "CyberShot W800 $TAG" --generate-notes
+          gh release upload "$TAG" release/CyberShot-W800-release.apk release/SHA256SUMS --clobber

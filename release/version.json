@@ -1,0 +1,11 @@
+{
+  "app": "CyberShot W800",
+  "version": "1.0.0",
+  "versionCode": 1,
+  "packageId": "com.cybershot.w800",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 perpeppeper2",
+  "minSdk": 24,
+  "targetSdk": 36,
+  "releaseDate": "2026-12-15"
+}

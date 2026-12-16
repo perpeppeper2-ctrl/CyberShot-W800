@@ -1,0 +1,24 @@
+{
+  "name": "cybershot-w800",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CyberShot W800 — a W800-inspired digital camera experience with software-simulated color, CCD character and flash.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/",
+    "serve": "node scripts/serve.mjs",
+    "cap:sync": "npm run build && cap sync android",
+    "android:debug": "npm run cap:sync && cd android && ./gradlew assembleDebug --console=plain",
+    "android:release": "npm run cap:sync && cd android && ./gradlew assembleRelease --console=plain"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1",
+    "typescript": "^5.9.3"
+  }
+}

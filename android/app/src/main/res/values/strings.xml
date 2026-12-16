@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CyberShot W800</string>
+    <string name="title_activity_main">CyberShot W800</string>
+    <string name="package_name">com.cybershot.w800</string>
+    <string name="custom_url_scheme">com.cybershot.w800</string>
+</resources>
